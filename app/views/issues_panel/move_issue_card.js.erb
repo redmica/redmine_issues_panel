@@ -9,9 +9,9 @@
   $('.issues-count-on-group').html('0');
   <% @issues_panel.grouped_issues do |group_value, _, group_css, group_count, issues_in_group_by_status| %>
     // refresh group total
-    $('#issues-count-on-group-<%= group_css %>').html('<%= group_count %>');
+    $('#issues-count-on-group-<%= escape_javascript(group_css) %>').html('<%= group_count %>');
     // refresh issue cards in status
-    $('#issue-card-receiver-<%= group_css %>-<%= @issue_card.status_id %>').html('<%= @issues_panel.render_issue_cards(issues_in_group_by_status[@issue_card.status], @issue_card.status, group_value) %>');
+    $('#issue-card-receiver-<%= escape_javascript(group_css) %>-<%= @issue_card.status_id %>').html('<%= escape_javascript(@issues_panel.render_issue_cards(issues_in_group_by_status[@issue_card.status], @issue_card.status, group_value)) %>');
   <% end %>
   // restore background-color
   contextMenuAddSelection($('#issue-<%= @issue_card.id %>'));

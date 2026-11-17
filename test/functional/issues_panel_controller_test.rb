@@ -142,10 +142,70 @@ class IssuesPanelControllerTest < ActionController::TestCase
     end
   end
 
+  def with_escaping_fixtures
+    project = Project.find(1)
+    project.enabled_modules << EnabledModule.new(name: 'issues_panel')
+    project.save!
+    field = IssueCustomField.create!(:name => '<i>Field</i>', :field_format => 'string',
+                                     :is_for_all => true, :tracker_ids => [1],
+                                     :visible => true)
+    Issue.find(1).update!(:custom_field_values => {field.id.to_s => '<img src=x onerror=alert(1)>'})
+    IssueStatus.find(1).update!(:name => '<b>Status</b>')
+    query = IssueQuery.create!(:name => 'escaping', :project_id => 1, :visibility => 2,
+                               :user_id => 1, :column_names => ["cf_#{field.id}"],
+                               :filters => {'status_id' => {:operator => '*', :values => ['']}})
+    yield query
+  end
+
   def assert_issue_cards(issue_ids=[])
     issue_ids.each do |issue_id|
       assert_select "div#issue-card-#{issue_id}.issue-card[data-issue-id=#{issue_id}]"
     end
+  end
+
+  def test_index_should_escape_html_in_card_and_status
+    with_escaping_fixtures do |query|
+      get :index, :params => {:project_id => 1, :query_id => query.id}
+      assert_response :success
+      assert_select 'table#issues_panel' do
+        assert_select 'img[src=x]', 0
+        assert_select 'th', :text => /<b>Status<\/b>/
+        assert_select '#issue-card-1 .caption strong', :text => '<i>Field</i>:'
+        assert_select '#issue-card-1 .value', :text => '<img src=x onerror=alert(1)>'
+      end
+    end
+  end
+
+  def test_move_issue_card_should_escape_html_in_cards
+    with_escaping_fixtures do |query|
+      put :move_issue_card, :xhr => true, :params => {
+        :id => 1, :status_id => 5, :project_id => 1, :query_id => query.id
+      }
+      assert_response :success
+      assert_not_includes response.body, '<img src=x'
+      assert_not_includes response.body, '<i>Field</i>'
+      assert_includes response.body, '&lt;img src=x onerror=alert(1)&gt;'
+      assert_includes response.body, '&lt;i&gt;Field&lt;/i&gt;'
+    end
+  end
+
+  def test_move_issue_card_should_escape_group_value_in_javascript
+    field = IssueCustomField.create!(:name => 'Group', :field_format => 'list',
+                                     :possible_values => ["ends with \\"],
+                                     :is_for_all => true, :is_filter => true,
+                                     :tracker_ids => [1], :visible => true)
+    Issue.find(1).update!(:custom_field_values => {field.id.to_s => "ends with \\"})
+    @project = Project.find(1)
+    @project.enabled_modules << EnabledModule.new(name: 'issues_panel')
+    @project.save!
+    query = IssueQuery.create!(:name => 'group', :project_id => 1, :visibility => 2,
+                               :user_id => 1, :group_by => "cf_#{field.id}",
+                               :filters => {'status_id' => {:operator => '*', :values => ['']}})
+    put :move_issue_card, :xhr => true, :params => {
+      :id => 1, :status_id => 5, :project_id => 1, :query_id => query.id
+    }
+    assert_response :success
+    assert_includes response.body, "#issues-count-on-group-ends-with-\\\\')"
   end
 
   def test_move_issue_card

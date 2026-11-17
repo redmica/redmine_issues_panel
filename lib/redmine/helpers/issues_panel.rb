@@ -138,7 +138,7 @@ module Redmine
 
       def render_column_content(column, issue)
         return '' if column.name == :id || column.name == :status || column == @query.group_by_column
-        caption = "<strong>#{column.caption}: </strong>"
+        caption = view.content_tag('strong', "#{column.caption}: ")
         value = +''
         case column.name
         when :author
@@ -152,8 +152,8 @@ module Redmine
           value = view.column_content(column, issue.becomes(Issue)) || ''
         end
         view.content_tag('div',
-          view.content_tag('div', caption.html_safe, :class => "caption").html_safe +
-          view.content_tag('div', value.html_safe, :class => "value").html_safe,
+          view.content_tag('div', caption, :class => "caption").html_safe +
+          view.content_tag('div', value, :class => "value").html_safe,
           :class => "#{column.css_classes} clear"
         ).html_safe
       end
@@ -269,7 +269,7 @@ module Redmine
                    view.content_tag('tr',
                      statuses.collect {|s|
                        view.content_tag('th',
-                         s.to_s.html_safe +
+                         h(s.to_s) +
                          view.content_tag('span',
                            issues_count = self.issues.select { |issue| issue.status_id == s.id }.count,
                            :id => "issues-count-on-status-#{s.id}",
