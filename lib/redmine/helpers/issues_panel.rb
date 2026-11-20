@@ -152,10 +152,12 @@ module Redmine
           value = view.column_content(column, issue.becomes(Issue)) || ''
         end
         view.content_tag('div',
-          view.content_tag('div', caption, :class => "caption").html_safe +
-          view.content_tag('div', value, :class => "value").html_safe,
+          view.safe_join([
+            view.content_tag('div', caption, :class => "caption"),
+            view.content_tag('div', value, :class => "value")
+          ]),
           :class => "#{column.css_classes} clear"
-        ).html_safe
+        )
       end
 
       def render_card_content(issue)
@@ -267,19 +269,20 @@ module Redmine
         thead = +''
         thead << view.content_tag('thead',
                    view.content_tag('tr',
-                     statuses.collect {|s|
-                       view.content_tag('th',
-                         h(s.to_s) +
+                     view.safe_join(statuses.collect {|s|
+                       view.content_tag('th', view.safe_join([
+                         s.to_s,
                          view.content_tag('span',
                            issues_count = self.issues.select { |issue| issue.status_id == s.id }.count,
                            :id => "issues-count-on-status-#{s.id}",
-                           :class => 'badge badge-count count').html_safe +
-                          (new_issue && new_issue.new_statuses_allowed_to(User.current).include?(s) ?
-                            view.link_to(view.sprite_icon('add', ''), '',
-                              :class => 'icon-only icon-add new-issue add-issue-card',
-                              :data => { :url => view.new_issue_card_path({ :project_id => @query.project.try(:id), :issue => { :status_id => s.id }, :back_url => _project_issues_panel_path(@query.project) }) }
-                            ) : '').html_safe
-                       )}.join.html_safe
+                           :class => 'badge badge-count count'),
+                         (new_issue && new_issue.new_statuses_allowed_to(User.current).include?(s) ?
+                           view.link_to(view.sprite_icon('add', ''), '',
+                             :class => 'icon-only icon-add new-issue add-issue-card',
+                             :data => { :url => view.new_issue_card_path({ :project_id => @query.project.try(:id), :issue => { :status_id => s.id }, :back_url => _project_issues_panel_path(@query.project) }) }
+                           ) : '')
+                       ]))
+                     })
                    )
                  )
 
