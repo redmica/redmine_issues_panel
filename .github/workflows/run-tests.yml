@@ -1,0 +1,45 @@
+name: Run tests
+
+on:
+  workflow_call:
+    inputs:
+      plugin-ref:
+        description: Git ref of the plugin to test
+        required: false
+        type: string
+      redmica-version:
+        description: Git ref of RedMica to test against
+        required: true
+        type: string
+      ruby-version:
+        description: Ruby version used by the test
+        required: true
+        type: string
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set up RedMica
+        uses: hidakatsuya/action-setup-redmine@v4.1.0
+        with:
+          repository: "redmica/redmica"
+          version: ${{ inputs.redmica-version }}
+          ruby-version: ${{ inputs.ruby-version }}
+          database: "postgres:14"
+
+      - name: Checkout plugin
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.plugin-ref }}
+          path: plugins/redmine_issues_panel
+
+      - name: Run tests
+        run: bin/rails redmine:plugins:test NAME=redmine_issues_panel
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: screenshots-${{ inputs.redmica-version }}
+          path: tmp/screenshots
