@@ -42,6 +42,16 @@ $ cd /path/to/redmine
 $ rm -rf plugins/redmine_issues_panel
 ```
 
+## Releasing
+
+The `master` branch is used for development, and the `stable` branch is used for releases.
+
+1. Bump the version in `init.rb`
+2. Ensure all tests pass on `master`
+3. Merge `master` into `stable`
+4. Ensure all tests pass on `stable`
+5. Create a tag on `stable`, then create a release from that tag
+
 ## Licence
 
 This plugin is licensed under the GNU General Public License, version 2 (GPLv2)
