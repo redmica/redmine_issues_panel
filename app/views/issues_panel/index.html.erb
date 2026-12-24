@@ -1,3 +1,7 @@
+<% content_for :header_tags do %>
+  <%= javascript_include_tag 'jquery.draggable', plugin: 'redmine_issues_panel' %>
+<% end %>
+
 <% @issues_panel.view = self %>
 
 <%= stylesheet_link_tag "redmine_issues_panel", plugin: "redmine_issues_panel" %>
