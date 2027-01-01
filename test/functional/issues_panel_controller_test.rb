@@ -272,6 +272,14 @@ class IssuesPanelControllerTest < ActionController::TestCase
     assert_modal_issue_card
   end
 
+  def test_new_issue_card_should_have_due_date_field
+    get :new_issue_card, :xhr => true, :params => {
+      :status_id => 5
+    }
+    assert_response :success
+    assert_match 'issue[due_date]', response.body
+  end
+
   def test_show_description
     issue = Issue.generate!(:description => 'Issue Description', :author => User.current)
     get :show_issue_description, :xhr => true, :params => {

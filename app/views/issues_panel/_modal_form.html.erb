@@ -86,6 +86,10 @@
             </p>
           <% end %>
 
+          <% if @issue_card.safe_attribute? 'due_date' %>
+            <p><%= f.date_field :due_date, :size => 10, :required => @issue_card.required_attribute?('due_date') %></p>
+          <% end %>
+
           <% custom_field_values = @issue_card.editable_custom_field_values %>
           <% if custom_field_values.present? %>
             <% custom_field_values.each do |value| %>
