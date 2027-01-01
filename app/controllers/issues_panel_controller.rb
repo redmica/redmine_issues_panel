@@ -1,4 +1,17 @@
 class IssuesPanelController < ApplicationController
+  NEW_ISSUE_CARD_SAFE_ATTRIBUTE_NAMES = [
+    'project_id',
+    'tracker_id',
+    'status_id',
+    'category_id',
+    'assigned_to_id',
+    'priority_id',
+    'fixed_version_id',
+    'due_date',
+    'subject',
+    'is_private',
+  ]
+
   before_action :find_optional_project, :except => [:show_issue_description]
   before_action :find_issue_card, :only => [:show_issue_description, :move_issue_card]
 
@@ -42,7 +55,7 @@ class IssuesPanelController < ApplicationController
     @issue_card.author ||= User.current
     @issue_card.start_date ||= User.current.today if Setting.default_issue_start_date_to_creation_date?
     attrs = (params[:issue] || {}).deep_dup
-    @issue_card.instance_variable_set(:@safe_attribute_names, ['project_id', 'tracker_id', 'status_id', 'category_id', 'assigned_to_id', 'priority_id', 'fixed_version_id', 'subject', 'is_private'])
+    @issue_card.instance_variable_set(:@safe_attribute_names, NEW_ISSUE_CARD_SAFE_ATTRIBUTE_NAMES)
     @issue_card.safe_attributes = attrs
     @allowed_statuses = @issue_card.new_statuses_allowed_to(User.current)
     @priorities = IssuePriority.active
